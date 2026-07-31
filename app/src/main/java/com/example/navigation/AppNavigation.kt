@@ -107,7 +107,33 @@ fun AppNavigation(authViewModel: AuthViewModel) {
                 onNavigateToStory = { storyId -> navController.navigate("story/$storyId") },
                 onNavigateToEditProfile = { navController.navigate("edit_profile") },
                 onNavigateToSettings = { navController.navigate("settings") },
-                onNavigateToFollowers = { id -> navController.navigate("followers/$id") }
+                onNavigateToFollowers = { id -> navController.navigate("followers/$id") },
+                onNavigateToChat = { convId -> navController.navigate("chat/$convId") },
+                onNavigateToCalls = { navController.navigate("callHistory") },
+                onNavigateToNotifications = { navController.navigate("notifications") }
+            )
+        }
+        
+        composable("notifications") {
+            val appContainer = (androidx.compose.ui.platform.LocalContext.current.applicationContext as com.example.QApplication).container
+            val factory = com.example.ui.notification.NotificationCenterViewModelFactory(appContainer.notificationRepository)
+            val viewModel: com.example.ui.notification.NotificationCenterViewModel = androidx.lifecycle.viewmodel.compose.viewModel(factory = factory)
+            
+            com.example.ui.notification.NotificationCenterScreen(
+                viewModel = viewModel,
+                onNavigateBack = { navController.popBackStack() },
+                onNavigateToPreferences = { navController.navigate("notification_preferences") }
+            )
+        }
+        
+        composable("notification_preferences") {
+            val appContainer = (androidx.compose.ui.platform.LocalContext.current.applicationContext as com.example.QApplication).container
+            val factory = com.example.ui.notification.NotificationPreferenceViewModelFactory(appContainer.notificationRepository)
+            val viewModel: com.example.ui.notification.NotificationPreferenceViewModel = androidx.lifecycle.viewmodel.compose.viewModel(factory = factory)
+            
+            com.example.ui.notification.NotificationPreferencesScreen(
+                viewModel = viewModel,
+                onNavigateBack = { navController.popBackStack() }
             )
         }
         
@@ -204,6 +230,47 @@ fun AppNavigation(authViewModel: AuthViewModel) {
                 initialTab = 0,
                 onNavigateBack = { navController.popBackStack() },
                 onProfileClick = { id -> /* Navigate to profile */ }
+            )
+        }
+
+        composable("chat/{conversationId}") { backStackEntry ->
+            val conversationId = backStackEntry.arguments?.getString("conversationId") ?: return@composable
+            val appContainer = (androidx.compose.ui.platform.LocalContext.current.applicationContext as com.example.QApplication).container
+            val factory = com.example.ui.messaging.ChatViewModelFactory(
+                conversationId,
+                appContainer.conversationRepository,
+                appContainer.messageRepository
+            )
+            val viewModel: com.example.ui.messaging.ChatViewModel = androidx.lifecycle.viewmodel.compose.viewModel(factory = factory)
+            
+            com.example.ui.messaging.ChatScreen(
+                viewModel = viewModel,
+                onNavigateBack = { navController.popBackStack() },
+                onNavigateToCall = { id, isVideo -> navController.navigate("call/$id/$isVideo") }
+            )
+        }
+
+        composable("callHistory") {
+            val appContainer = (androidx.compose.ui.platform.LocalContext.current.applicationContext as com.example.QApplication).container
+            val factory = com.example.ui.call.CallViewModelFactory(
+                appContainer.callRepository
+            )
+            val viewModel: com.example.ui.call.CallViewModel = androidx.lifecycle.viewmodel.compose.viewModel(factory = factory)
+            
+            com.example.ui.call.CallHistoryScreen(
+                viewModel = viewModel,
+                onNavigateBack = { navController.popBackStack() }
+            )
+        }
+
+        composable("call/{userId}/{isVideo}") { backStackEntry ->
+            val userId = backStackEntry.arguments?.getString("userId") ?: "Unknown"
+            val isVideo = backStackEntry.arguments?.getString("isVideo")?.toBoolean() ?: false
+            
+            com.example.ui.call.CallScreen(
+                userId = userId,
+                isVideo = isVideo,
+                onEndCall = { navController.popBackStack() }
             )
         }
     }

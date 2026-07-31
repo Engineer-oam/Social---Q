@@ -1,9 +1,11 @@
 package com.example
 
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
@@ -18,9 +20,23 @@ import com.example.ui.auth.AuthViewModelFactory
 import com.example.ui.auth.AuthViewModel
 
 class MainActivity : ComponentActivity() {
+  private val requestPermissionLauncher = registerForActivityResult(
+      ActivityResultContracts.RequestPermission()
+  ) { isGranted: Boolean ->
+      if (isGranted) {
+          // FCM SDK (and your app) can post notifications.
+      } else {
+          // Inform user that that your app will not show notifications.
+      }
+  }
+
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
     enableEdgeToEdge()
+    
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        requestPermissionLauncher.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+    }
     
     val appContainer = (application as QApplication).container
     val authViewModelFactory = AuthViewModelFactory(appContainer.authRepository)

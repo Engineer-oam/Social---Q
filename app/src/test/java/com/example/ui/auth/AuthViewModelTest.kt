@@ -47,6 +47,10 @@ class AuthViewModelTest {
         override suspend fun completeOnboarding(): Result<Unit> {
             return Result.success(Unit)
         }
+
+        override fun getCurrentUserId(): String? {
+            return "test_user_id"
+        }
     }
 
     private lateinit var classUnderTest: AuthViewModel

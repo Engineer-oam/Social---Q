@@ -3,9 +3,11 @@ package com.example.ui.home
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -28,7 +30,10 @@ fun MainScreen(
     onNavigateToStory: (String) -> Unit,
     onNavigateToEditProfile: () -> Unit,
     onNavigateToSettings: () -> Unit,
-    onNavigateToFollowers: (String) -> Unit
+    onNavigateToFollowers: (String) -> Unit,
+    onNavigateToChat: (String) -> Unit,
+    onNavigateToCalls: () -> Unit,
+    onNavigateToNotifications: () -> Unit
 ) {
     val navController = rememberNavController()
     
@@ -46,7 +51,20 @@ fun MainScreen(
                 HomeFeedScreen(
                     viewModel = feedViewModel,
                     onNavigateToCreatePost = onNavigateToCreatePost,
-                    onNavigateToStory = onNavigateToStory
+                    onNavigateToStory = onNavigateToStory,
+                    onNavigateToNotifications = onNavigateToNotifications
+                )
+            }
+            composable("search") {
+                val appContainer = (androidx.compose.ui.platform.LocalContext.current.applicationContext as com.example.QApplication).container
+                val searchFactory = com.example.ui.search.SearchViewModelFactory(
+                    appContainer.searchRepository
+                )
+                val searchViewModel: com.example.ui.search.SearchViewModel = androidx.lifecycle.viewmodel.compose.viewModel(factory = searchFactory)
+                
+                com.example.ui.search.SearchScreen(
+                    viewModel = searchViewModel,
+                    onNavigateToProfile = { /* navigate to profile */ }
                 )
             }
             composable("reels") {
@@ -58,6 +76,19 @@ fun MainScreen(
                 val reelsViewModel: com.example.ui.reel.ReelsViewModel = androidx.lifecycle.viewmodel.compose.viewModel(factory = reelsFactory)
                 
                 com.example.ui.reel.ReelsScreen(viewModel = reelsViewModel)
+            }
+            composable("messages") {
+                val appContainer = (androidx.compose.ui.platform.LocalContext.current.applicationContext as com.example.QApplication).container
+                val messagesFactory = com.example.ui.messaging.ConversationListViewModelFactory(
+                    appContainer.conversationRepository
+                )
+                val conversationListViewModel: com.example.ui.messaging.ConversationListViewModel = androidx.lifecycle.viewmodel.compose.viewModel(factory = messagesFactory)
+                
+                com.example.ui.messaging.ConversationListScreen(
+                    viewModel = conversationListViewModel,
+                    onNavigateToChat = onNavigateToChat,
+                    onNavigateToCalls = onNavigateToCalls
+                )
             }
             composable("profile") {
                 ProfileScreen(
@@ -73,9 +104,9 @@ fun MainScreen(
 
 @Composable
 fun BottomNavigationBar(navController: NavHostController) {
-    val items = listOf("feed", "reels", "profile")
-    val icons = listOf(Icons.Default.Home, Icons.Default.PlayArrow, Icons.Default.Person)
-    val labels = listOf("Home", "Reels", "Profile")
+    val items = listOf("feed", "search", "reels", "messages", "profile")
+    val icons = listOf(Icons.Default.Home, Icons.Default.Search, Icons.Default.PlayArrow, Icons.Default.Email, Icons.Default.Person)
+    val labels = listOf("Home", "Search", "Reels", "Messages", "Profile")
     
     NavigationBar {
         val navBackStackEntry by navController.currentBackStackEntryAsState()

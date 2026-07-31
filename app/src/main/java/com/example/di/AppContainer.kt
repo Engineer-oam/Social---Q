@@ -86,6 +86,14 @@ interface AppContainer {
     val bookmarkRepository: BookmarkRepository
     val commentService: CommentService
     val commentRepository: CommentRepository
+    val searchService: com.example.data.search.SearchService
+    val searchRepository: com.example.data.search.SearchRepository
+    val conversationRepository: com.example.data.messaging.ConversationRepository
+    val messageRepository: com.example.data.messaging.MessageRepository
+    val callRepository: com.example.data.messaging.CallRepository
+    
+    val notificationService: com.example.data.notification.NotificationServiceImpl
+    val notificationRepository: com.example.data.notification.NotificationRepository
 }
 
 class DefaultAppContainer(private val context: Context) : AppContainer {
@@ -196,5 +204,37 @@ class DefaultAppContainer(private val context: Context) : AppContainer {
 
     override val commentRepository: CommentRepository by lazy {
         CommentRepositoryImpl(commentService)
+    }
+
+    override val searchService: com.example.data.search.SearchService by lazy {
+        com.example.data.search.SearchServiceImpl()
+    }
+
+    override val searchRepository: com.example.data.search.SearchRepository by lazy {
+        com.example.data.search.SearchRepositoryImpl(searchService, appDatabase.recentSearchDao(), appDatabase.savedSearchDao())
+    }
+
+    private val messagingService: com.example.data.messaging.MessagingServiceImpl by lazy {
+        com.example.data.messaging.MessagingServiceImpl()
+    }
+
+    override val conversationRepository: com.example.data.messaging.ConversationRepository by lazy {
+        com.example.data.messaging.ConversationRepositoryImpl(appDatabase.conversationDao(), messagingService)
+    }
+
+    override val messageRepository: com.example.data.messaging.MessageRepository by lazy {
+        com.example.data.messaging.MessageRepositoryImpl(appDatabase.messageDao(), messagingService)
+    }
+
+    override val callRepository: com.example.data.messaging.CallRepository by lazy {
+        com.example.data.messaging.CallRepositoryImpl(appDatabase.callHistoryDao(), messagingService)
+    }
+
+    override val notificationService: com.example.data.notification.NotificationServiceImpl by lazy {
+        com.example.data.notification.NotificationServiceImpl()
+    }
+
+    override val notificationRepository: com.example.data.notification.NotificationRepository by lazy {
+        com.example.data.notification.NotificationRepositoryImpl(appDatabase.notificationDao(), notificationService)
     }
 }

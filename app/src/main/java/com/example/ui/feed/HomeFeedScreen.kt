@@ -17,6 +17,7 @@ import androidx.compose.material.icons.filled.ChatBubbleOutline
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -38,7 +39,8 @@ import com.example.model.Story
 fun HomeFeedScreen(
     viewModel: FeedViewModel,
     onNavigateToCreatePost: () -> Unit,
-    onNavigateToStory: (String) -> Unit
+    onNavigateToStory: (String) -> Unit,
+    onNavigateToNotifications: () -> Unit
 ) {
     val uiState by viewModel.uiState.collectAsState()
 
@@ -50,6 +52,9 @@ fun HomeFeedScreen(
                     containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f)
                 ),
                 actions = {
+                    IconButton(onClick = onNavigateToNotifications) {
+                        Icon(Icons.Default.Notifications, contentDescription = "Notifications")
+                    }
                     IconButton(onClick = onNavigateToCreatePost) {
                         Icon(Icons.Default.Add, contentDescription = "Create Post")
                     }
