@@ -13,15 +13,22 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.ui.theme.QTheme
 
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.ui.auth.AuthViewModelFactory
+import com.example.ui.auth.AuthViewModel
+
 class MainActivity : ComponentActivity() {
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
     enableEdgeToEdge()
+    
+    val appContainer = (application as QApplication).container
+    val authViewModelFactory = AuthViewModelFactory(appContainer.authRepository)
+
     setContent {
       QTheme {
-        Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-          Greeting(name = "Android", modifier = Modifier.padding(innerPadding))
-        }
+        val authViewModel: AuthViewModel = viewModel(factory = authViewModelFactory)
+        com.example.navigation.AppNavigation(authViewModel)
       }
     }
   }
