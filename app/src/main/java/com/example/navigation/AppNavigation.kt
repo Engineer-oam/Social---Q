@@ -13,7 +13,7 @@ import com.example.ui.auth.ForgotPasswordScreen
 import com.example.ui.auth.SignInScreen
 import com.example.ui.auth.SignUpScreen
 import com.example.ui.auth.WelcomeScreen
-import com.example.ui.home.HomeScreen
+import com.example.ui.home.MainScreen
 import com.example.ui.onboarding.OnboardingScreen
 
 object Routes {
@@ -85,13 +85,125 @@ fun AppNavigation(authViewModel: AuthViewModel) {
             )
         }
         composable(Routes.HOME) {
-            HomeScreen(
-                onLogout = {
-                    authViewModel.logout()
-                    navController.navigate(Routes.WELCOME) {
-                        popUpTo(0) { inclusive = true }
-                    }
-                }
+            val appContainer = (androidx.compose.ui.platform.LocalContext.current.applicationContext as com.example.QApplication).container
+            
+            val feedViewModelFactory = com.example.ui.feed.FeedViewModelFactory(
+                appContainer.postRepository,
+                appContainer.storyRepository,
+                appContainer.authRepository
+            )
+            val feedViewModel: com.example.ui.feed.FeedViewModel = androidx.lifecycle.viewmodel.compose.viewModel(factory = feedViewModelFactory)
+            
+            val profileViewModelFactory = com.example.ui.profile.ProfileViewModelFactory(
+                appContainer.profileRepository,
+                appContainer.authRepository
+            )
+            val profileViewModel: com.example.ui.profile.ProfileViewModel = androidx.lifecycle.viewmodel.compose.viewModel(factory = profileViewModelFactory)
+            
+            MainScreen(
+                feedViewModel = feedViewModel,
+                profileViewModel = profileViewModel,
+                onNavigateToCreatePost = { navController.navigate("create_post") },
+                onNavigateToStory = { storyId -> navController.navigate("story/$storyId") },
+                onNavigateToEditProfile = { navController.navigate("edit_profile") },
+                onNavigateToSettings = { navController.navigate("settings") },
+                onNavigateToFollowers = { id -> navController.navigate("followers/$id") }
+            )
+        }
+        
+        composable("create_post") {
+            val appContainer = (androidx.compose.ui.platform.LocalContext.current.applicationContext as com.example.QApplication).container
+            val factory = com.example.ui.composer.CreatePostViewModelFactory(
+                appContainer.postRepository,
+                appContainer.authRepository
+            )
+            val viewModel: com.example.ui.composer.CreatePostViewModel = androidx.lifecycle.viewmodel.compose.viewModel(factory = factory)
+            
+            com.example.ui.composer.CreatePostScreen(
+                viewModel = viewModel,
+                onNavigateBack = { navController.popBackStack() }
+            )
+        }
+        
+        composable("story/{storyId}") { backStackEntry ->
+            val storyId = backStackEntry.arguments?.getString("storyId") ?: return@composable
+            val appContainer = (androidx.compose.ui.platform.LocalContext.current.applicationContext as com.example.QApplication).container
+            val factory = com.example.ui.story.StoryViewerViewModelFactory(
+                appContainer.storyRepository,
+                appContainer.authRepository,
+                storyId
+            )
+            val viewModel: com.example.ui.story.StoryViewerViewModel = androidx.lifecycle.viewmodel.compose.viewModel(factory = factory)
+            
+            com.example.ui.story.StoryViewerScreen(
+                viewModel = viewModel,
+                onNavigateBack = { navController.popBackStack() }
+            )
+        }
+        
+        composable("edit_profile") {
+            val appContainer = (androidx.compose.ui.platform.LocalContext.current.applicationContext as com.example.QApplication).container
+            val editProfileViewModelFactory = com.example.ui.profile.edit.EditProfileViewModelFactory(
+                appContainer.profileRepository,
+                appContainer.authRepository
+            )
+            val editProfileViewModel: com.example.ui.profile.edit.EditProfileViewModel = androidx.lifecycle.viewmodel.compose.viewModel(factory = editProfileViewModelFactory)
+            
+            com.example.ui.profile.edit.EditProfileScreen(
+                viewModel = editProfileViewModel,
+                onNavigateBack = { navController.popBackStack() }
+            )
+        }
+        
+        composable("settings") {
+            com.example.ui.profile.settings.ProfileSettingsScreen(
+                onNavigateBack = { navController.popBackStack() },
+                onNavigateToProfessional = { navController.navigate("professional_profile") },
+                onNavigateToBusiness = { navController.navigate("business_profile") },
+                onNavigateToVerification = { navController.navigate("verification") }
+            )
+        }
+        
+        composable("professional_profile") {
+            val appContainer = (androidx.compose.ui.platform.LocalContext.current.applicationContext as com.example.QApplication).container
+            val factory = com.example.ui.professional.ProfessionalProfileViewModelFactory(
+                appContainer.professionalRepository,
+                appContainer.authRepository
+            )
+            val viewModel: com.example.ui.professional.ProfessionalProfileViewModel = androidx.lifecycle.viewmodel.compose.viewModel(factory = factory)
+            
+            com.example.ui.professional.ProfessionalProfileScreen(
+                viewModel = viewModel,
+                onNavigateBack = { navController.popBackStack() }
+            )
+        }
+        
+        composable("business_profile") {
+            com.example.ui.business.BusinessProfileScreen(
+                onNavigateBack = { navController.popBackStack() }
+            )
+        }
+        
+        composable("verification") {
+            com.example.ui.verification.VerificationScreen(
+                onNavigateBack = { navController.popBackStack() }
+            )
+        }
+        
+        composable("followers/{userId}") { backStackEntry ->
+            val userId = backStackEntry.arguments?.getString("userId") ?: return@composable
+            val appContainer = (androidx.compose.ui.platform.LocalContext.current.applicationContext as com.example.QApplication).container
+            val followersViewModelFactory = com.example.ui.follower.FollowersViewModelFactory(
+                appContainer.followerRepository,
+                userId
+            )
+            val followersViewModel: com.example.ui.follower.FollowersViewModel = androidx.lifecycle.viewmodel.compose.viewModel(factory = followersViewModelFactory)
+            
+            com.example.ui.follower.FollowersScreen(
+                viewModel = followersViewModel,
+                initialTab = 0,
+                onNavigateBack = { navController.popBackStack() },
+                onProfileClick = { id -> /* Navigate to profile */ }
             )
         }
     }

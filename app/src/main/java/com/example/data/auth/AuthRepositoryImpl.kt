@@ -24,4 +24,8 @@ class AuthRepositoryImpl(private val authService: AuthService) : AuthRepository 
     override suspend fun completeOnboarding(): Result<Unit> {
         return Result.success(Unit) // TODO: Update onboarding status
     }
+
+    override fun getCurrentUserId(): String? {
+        return authService.getCurrentUserId()
+    }
 }

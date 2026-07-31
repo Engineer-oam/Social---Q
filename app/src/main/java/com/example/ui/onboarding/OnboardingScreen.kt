@@ -17,7 +17,14 @@ fun OnboardingScreen(
     var step by remember { mutableStateOf(0) }
     var username by remember { mutableStateOf("") }
     
-    val steps = listOf("Username Selection", "Profile Setup", "Privacy Setup")
+    val steps = listOf(
+        "Email Verification", 
+        "Username Selection", 
+        "Profile Setup", 
+        "Interest Selection", 
+        "Privacy Setup", 
+        "Notification Permissions"
+    )
 
     Scaffold(
         topBar = {
@@ -39,6 +46,13 @@ fun OnboardingScreen(
             when (step) {
                 0 -> {
                     Text(
+                        text = "Verify your email",
+                        style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold)
+                    )
+                    Text("We've sent a verification link to your email address. Please click the link to verify your account, then click Continue.")
+                }
+                1 -> {
+                    Text(
                         text = "Choose your username",
                         style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold)
                     )
@@ -50,23 +64,54 @@ fun OnboardingScreen(
                         modifier = Modifier.fillMaxWidth()
                     )
                 }
-                1 -> {
+                2 -> {
                     Text(
                         text = "Set up your profile",
                         style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold)
                     )
                     Text("Add a photo and bio so people know who you are.")
-                    // Mock UI for photo/bio
-                    Box(modifier = Modifier.fillMaxWidth().height(150.dp).padding(16.dp)) {
-                        Text("Photo placeholder")
-                    }
+                    OutlinedTextField(
+                        value = "",
+                        onValueChange = { },
+                        label = { Text("Bio") },
+                        modifier = Modifier.fillMaxWidth(),
+                        minLines = 3
+                    )
                 }
-                2 -> {
+                3 -> {
                     Text(
-                        text = "Privacy & Notifications",
+                        text = "What are you interested in?",
                         style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold)
                     )
-                    Text("Manage who can see your activity and when you get notified.")
+                    Text("Select a few topics to personalize your feed.")
+                    // Mock interests
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FilterChip(selected = true, onClick = {}, label = { Text("Technology") })
+                        FilterChip(selected = false, onClick = {}, label = { Text("Design") })
+                        FilterChip(selected = false, onClick = {}, label = { Text("Art") })
+                    }
+                }
+                4 -> {
+                    Text(
+                        text = "Privacy Setup",
+                        style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold)
+                    )
+                    Text("Choose who can see your profile and posts.")
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+                    ) {
+                        Text("Private Account")
+                        Switch(checked = false, onCheckedChange = {})
+                    }
+                }
+                5 -> {
+                    Text(
+                        text = "Stay updated",
+                        style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold)
+                    )
+                    Text("Turn on notifications so you don't miss out on important updates and messages.")
                 }
             }
             
@@ -84,10 +129,10 @@ fun OnboardingScreen(
                     .fillMaxWidth()
                     .height(56.dp)
                     .padding(bottom = 32.dp),
-                enabled = step != 0 || username.isNotBlank(),
+                enabled = step != 1 || username.isNotBlank(),
                 shape = MaterialTheme.shapes.medium
             ) {
-                Text(if (step == steps.size - 1) "Complete Setup" else "Next", fontWeight = FontWeight.Bold)
+                Text(if (step == steps.size - 1) "Complete Setup" else "Continue", fontWeight = FontWeight.Bold)
             }
         }
     }

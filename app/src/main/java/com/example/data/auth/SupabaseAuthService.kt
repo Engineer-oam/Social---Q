@@ -47,4 +47,8 @@ class SupabaseAuthService(private val supabaseClient: SupabaseClient) : AuthServ
             Result.failure(e)
         }
     }
+
+    override fun getCurrentUserId(): String? {
+        return supabaseClient.auth.currentUserOrNull()?.id
+    }
 }

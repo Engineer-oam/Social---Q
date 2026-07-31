@@ -11,13 +11,17 @@ import androidx.compose.ui.unit.dp
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
-    onLogout: () -> Unit
+    onLogout: () -> Unit,
+    onProfileClick: () -> Unit = {}
 ) {
     Scaffold(
         topBar = {
             TopAppBar(
                 title = { Text("Q Home", fontWeight = FontWeight.Bold) },
                 actions = {
+                    TextButton(onClick = onProfileClick) {
+                        Text("Profile")
+                    }
                     TextButton(onClick = onLogout) {
                         Text("Logout")
                     }

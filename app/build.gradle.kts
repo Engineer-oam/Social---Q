@@ -105,7 +105,7 @@ dependencies {
   implementation(libs.ktor.client.core)
   implementation(libs.kotlinx.serialization.json)
   
-  // implementation(libs.coil.compose)
+  implementation(libs.coil.compose)
   implementation(libs.converter.moshi)
   implementation(libs.firebase.ai)
   // Uncomment to use Firestore:

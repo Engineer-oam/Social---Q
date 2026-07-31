@@ -9,6 +9,7 @@ interface AuthService {
     suspend fun signUp(email: String, pass: String): Result<Unit>
     suspend fun resetPassword(email: String): Result<Unit>
     suspend fun signOut(): Result<Unit>
+    fun getCurrentUserId(): String?
 }
 
 /**
@@ -23,6 +24,8 @@ interface AuthRepository {
     
     // Checks if there's a valid stored session
     suspend fun restoreSession(): Result<Boolean>
+    
+    fun getCurrentUserId(): String?
     
     // Updates onboarding progress
     suspend fun completeOnboarding(): Result<Unit>
